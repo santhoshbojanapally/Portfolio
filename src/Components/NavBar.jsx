@@ -1,84 +1,116 @@
-import "../stylesheets/navbar.css";
-import Button from "./Button.jsx";
-import ButtonData from "../Data/ButtonData.js";
-import { useState } from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from 'react'
+import { LuArrowUpRight, LuMenu, LuMoon, LuSun, LuX } from 'react-icons/lu'
+import { profile } from '../Data/profile'
+import { Wordmark } from './Shared'
 
-function NavBar() {
-  let imageTag = <img src="" alt="Leetcode" />;
-  let [isOpen, setIsOpen] = useState(false);
+const sections = ['Home', 'Projects', 'Experience', 'About', 'Contactme']
 
-  const sidebarRef = useRef();
+function ColorMode() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
+
+  function switchTheme() {
+    const next = dark ? 'light' : 'dark'
+    document.documentElement.dataset.theme = next
+    setDark(!dark)
+    try {
+      localStorage.setItem('portfolio-theme', next)
+    } catch {
+      /* The selected theme still works without storage. */
+    }
+  }
 
   useEffect(() => {
-    function handleClickOutside(e) {
-      if (sidebarRef.current && !sidebarRef.current.contains(e.target)) {
-        setIsOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#191917' : '#faf9f5'
+  }, [dark])
 
   return (
-    <nav className="mynavbar">
-      <a class="navbar-brand" href="#">
-        Santhosh Kumar Bojanapally
-      </a>
-      <ul class="nav nav2 nav-pills">
-        {ButtonData.map((element) => {
-          return (
-            <li class="nav-item">
-              <Button label={element.label} link={element.link} />
-            </li>
-          );
-        })}
-      </ul>
-      {isOpen && (
-        <div className="backdrop" onClick={() => setIsOpen(false)}></div>
-      )}
-
-      <aside ref={sidebarRef} className={`sidebar ${isOpen ? "open" : ""}`}>
-        <ul>
-          <li>
-            <a href="#About" onClick={() => setIsOpen(false)}>
-              About
-            </a>
-          </li>
-
-          <li>
-            <a href="#Skills" onClick={() => setIsOpen(false)}>
-              Skills
-            </a>
-          </li>
-
-          <li>
-            <a href="#Projects" onClick={() => setIsOpen(false)}>
-              Projects
-            </a>
-          </li>
-
-          <li>
-            <a href="#Resume" onClick={() => setIsOpen(false)}>
-              Resume
-            </a>
-          </li>
-          <li>
-            <a href="#Contact" onClick={() => setIsOpen(false)}>
-              Contact
-            </a>
-          </li>
-        </ul>
-        <div>Made with &hearts; by Santhosh</div>
-      </aside>
-      <div class="menu-toggle" onClick={() => setIsOpen(true)}>
-        &#9776;
-      </div>
-    </nav>
-  );
+    <button
+      className="icon-button"
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      onClick={switchTheme}
+    >
+      {dark ? <LuSun /> : <LuMoon />}
+    </button>
+  )
 }
 
-export default NavBar;
+export default function NavBar() {
+  const [active, setActive] = useState('Home')
+  const [open, setOpen] = useState(false)
+  const toggle = useRef(null)
+  const header = useRef(null)
+
+  useEffect(() => {
+    const targets = sections.map((id) => document.getElementById(id))
+    function updateActive() {
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      const current = targets.findLast((section) => section.getBoundingClientRect().top <= 130)
+      setActive(atEnd ? sections.at(-1) : current?.id || 'Home')
+    }
+    updateActive()
+    window.addEventListener('scroll', updateActive, { passive: true })
+    window.addEventListener('resize', updateActive)
+    return () => {
+      window.removeEventListener('scroll', updateActive)
+      window.removeEventListener('resize', updateActive)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    function closeOutside(event) {
+      if (!header.current?.contains(event.target)) setOpen(false)
+    }
+    function onKey(event) {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        toggle.current.focus()
+      }
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <header
+      ref={header}
+      className="header"
+      onClick={(event) => {
+        if (event.target.closest('a')) setOpen(false)
+      }}
+    >
+      <div className="container header-inner">
+        <Wordmark />
+        <div className="header-actions">
+          <ColorMode />
+          <a href={profile.resume} className="button dark resume" target="_blank" rel="noreferrer">
+            Resume <LuArrowUpRight />
+          </a>
+          <button
+            ref={toggle}
+            className="icon-button toggle"
+            aria-controls="main-nav"
+            aria-expanded={open}
+            aria-label={open ? 'Close navigation' : 'Open navigation'}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <LuX /> : <LuMenu />}
+          </button>
+        </div>
+        <nav aria-label="Main" className={open ? 'open' : ''} id="main-nav">
+          {sections.map((id) => (
+            <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>
+              {id === 'Contactme' ? 'Contact' : id}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+  )
+}

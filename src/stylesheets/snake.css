@@ -1,0 +1,47 @@
+dialog.snake { width: min(440px, 93vw); }
+.arcade { padding: 14px 24px 20px; }
+.score { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.score .text-link { min-height: 32px; }
+.board {
+  position: relative;
+  margin: auto;
+  max-width: min(100%, 47dvh);
+  background-color: #191918;
+  background-image: radial-gradient(#444 1px, transparent 1.2px);
+  background-size: 6.25% 6.25%;
+  box-shadow: 0 0 0 2px var(--ink);
+  border-radius: 4px;
+}
+.board svg { display: block; width: 100%; }
+.game-status:not(:empty) {
+  display: grid;
+  place-content: center;
+  position: absolute;
+  inset: 0;
+  color: white;
+  background: rgb(0 0 0 / 65%);
+  font: 700 1.7rem var(--mono);
+}
+.arcade p { margin-top: 16px; text-align: center; font-size: .9rem; }
+.arcade .key-help { margin-top: 5px; font-size: .8rem; }
+.direction-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+.direction-buttons button { width: 52px; height: 45px; border: 1.5px solid var(--ink); border-radius: 8px; touch-action: manipulation; }
+.direction-buttons button:first-child { grid-column: 2; }
+.direction-buttons button:nth-child(2) { grid-column: 1; }
+.direction-buttons button:active { background: var(--accent); color: #171716; }
+@media (pointer: coarse) {
+  .arcade .key-help { display: none; }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  dialog.snake { width: min(660px, 95vw); }
+  .arcade { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; align-items: center; }
+  .arcade .board { width: min(100%, 64dvh); grid-column: 1; grid-row: 1 / 5; }
+  .arcade p, .arcade .score, .arcade .direction-buttons { margin: 0; }
+  .arcade .key-help { display: none; }
+}

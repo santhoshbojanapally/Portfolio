@@ -1,16 +1,38 @@
-# React + Vite
+# Santhosh Bojanapally’s portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React and Vite portfolio with project walkthroughs, a résumé, an experience and education timeline, and a contact form. The illustrated computer opens a small Snake game with keyboard and touch controls.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Use Node.js 22.12 or newer and npm.
 
-## React Compiler
+```sh
+npm ci
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+For production, run `npm run build` and serve the resulting `dist/` directory from the site root. Use `npm run preview` to inspect the build locally.
 
-## Expanding the ESLint configuration
+## Updating the site
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Content | Location |
+| --- | --- |
+| Profile links, résumé import, skills and Formspree endpoint | `src/Data/profile.js` |
+| Projects, screenshots, technology labels and external links | `src/Data/projects.js` |
+| Introduction, availability and location | `src/Components/Home.jsx` |
+| Work history, education and graduation dates | `src/Components/Experience.jsx` |
+| Portrait and programming achievements | `src/Components/About.jsx` |
+| Page title, description and favicon | `index.html` and `public/favicon.svg` |
+| Colors, type and responsive layout | `src/index.css` and `src/App.css` |
+
+The contact form sends a name, email address and message to the configured Formspree form. Failed submissions keep the draft in the page. The theme setting is stored in the visitor’s browser.
+
+## Checks
+
+```sh
+npm run lint
+npx playwright install chromium
+npm test
+```
+
+The Playwright suite builds the site and runs desktop and mobile Chromium checks against a local preview on port 4174. It covers navigation, keyboard focus when closing project dialogs, résumé downloads, theme persistence, the game and form validation. Form submissions are intercepted during tests. Set `CHROMIUM_PATH` to use an existing Chromium executable.
