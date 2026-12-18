@@ -1,23 +1,14 @@
-import "../stylesheets/footer.css";
+import { LuArrowUp } from 'react-icons/lu'
+import { Wordmark } from './Shared'
 
-function Footer() {
+export default function Footer() {
   return (
-    <div className="footer section">
-      <div style={{ display: "flex", gap: "10px" }}>
-        <a href="https://www.linkedin.com/in/bojanapally-santhoshkumar/">
-          <i className="fa-brands fa-linkedin"></i>
-        </a>
-        <a href="santhoshbojanapally@gmail.com">
-          <i className="fa-solid fa-envelope"></i>
-        </a>
-        <a href="">
-          <i class="fa-brands fa-whatsapp"></i>
-        </a>
-      </div>
-      <p>Built using &hearts; & React.js By Santhosh</p>
-      <p>Hosted on Vercel</p>
-    </div>
-  );
+    <footer className="container footer">
+      <Wordmark />
+      <small>© {new Date().getFullYear()} Santhosh Bojanapally</small>
+      <a href="#Home" className="text-link">
+        Back to top <LuArrowUp />
+      </a>
+    </footer>
+  )
 }
-
-export default Footer;

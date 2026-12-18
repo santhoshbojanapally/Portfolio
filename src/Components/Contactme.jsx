@@ -1,161 +1,122 @@
-import { useEffect, useState } from "react";
-import "../stylesheets/contactme.css";
+import { useEffect, useState } from 'react'
+import { LuArrowUpRight, LuCheck, LuCopy, LuSend } from 'react-icons/lu'
+import { profile } from '../Data/profile'
+import { Heading, SocialLinks } from './Shared'
 
-function Contactme() {
+function Email() {
+  const [status, setStatus] = useState('')
   useEffect(() => {
-    const forms = document.querySelectorAll(".needs-validation");
+    if (!status) return
+    const timer = setTimeout(() => setStatus(''), 3000)
+    return () => clearTimeout(timer)
+  }, [status])
 
-    Array.from(forms).forEach((form) => {
-      form.addEventListener(
-        "submit",
-        (event) => {
-          if (!form.checkValidity()) {
-            event.preventDefault();
-            event.stopPropagation();
-          }
-          form.classList.add("was-validated");
-        },
-        false,
-      );
-    });
-  }, []);
-  let [status, setStatus] = useState("");
-  let [email, setEmail] = useState("");
-  let [name, setName] = useState("");
-  let [message, setMessage] = useState("");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setStatus('Email copied')
+    } catch {
+      setStatus('Select the email address to copy it.')
+    }
+  }
 
-  // async function handleSubmit(e) {
-  //   e.preventDefault();
-  //   setStatus("Sending...");
-  //   const formData = { name: name, email: email, message: message };
-  //   const response = await fetch("https://formspree.io/f/mpqjqvny", {
-  //     method: "POST",
-  //     body: formData,
-  //     headers: {
-  //       Accept: "application/json",
-  //     },
-  //   });
-  //   if (response.ok) {
-  //     setStatus("Message Sent Successfully!");
-  //     setName("");
-  //     setEmail("");
-  //     setMessage("");
-  //   } else {
-  //     setStatus("Some error occurred!");
-  //   }
-  // }
   return (
-    <div id="Contactme" className="section">
-      <h2 className="section text-4xl font-semibold text-center mt-40">
-        Contact Me
-      </h2>
-      <h2 style={{ fontSize: "1rem", opacity: 0.6 }} className="text-center">
-        Get In Touch
-      </h2>
-      <div className="contact">
-        <div className="left-container">
-          <h3 className="section text-md font-semibold text-center ">
-            Talk To Me
-          </h3>
-          <div className="box">
-            <i class="fa-solid fa-envelope"></i>
-            <p>Email</p>
-            <p>santhoshbojanapally@gmail.com</p>
-            <button style={{ backgroundColor: "transparent" }}>
-              <a href="mailto:santhoshbojanapally@gmail.com?subject=Hello%20Santhosh&body=Hi%20Santhosh,%0A%0A">
-                Write to me
-              </a>
-            </button>
-          </div>
-          <div className="box ">
-            <i class="fa-brands fa-linkedin"></i>
-            <p>LinkedIn</p>
-            <span style={{ textDecoration: "none", color: "black" }}>
-              <a href="https://www.linkedin.com/in/bojanapally-santhoshkumar/">
-                Let's Connect!
-              </a>
-            </span>
-          </div>
-        </div>
-        <div style={{ textAlign: "center", width: "20rem" }}>
-          <h2 className="section text-md font-semibold text-center ">
-            Write Me Your Message
-          </h2>
-          <form
-            className="section contactme needs-validation"
-            noValidate
-            action="https://formspree.io/f/mpqjqvny"
-            method="POST"
-          >
-            <div className="coolinput mb-3">
-              <label htmlFor="name" className="text form-label">
-                Name:
-              </label>
-              <input
-                className="form-control"
-                type="text"
-                name="name"
-                id="name"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                }}
-                placeholder="John Doe"
-                required
-              />
-              <div className="invalid-feedback">Please enter a valid name.</div>
-            </div>
-
-            <div className="coolinput mb-3">
-              <label htmlFor="email" className="text form-label">
-                Email:
-              </label>
-              <input
-                className="form-control"
-                type="email"
-                name="email"
-                id="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                }}
-                placeholder="Johndoe@yahoo.com"
-                required
-              />
-              <div className="invalid-feedback">
-                Please enter a valid email.
-              </div>
-            </div>
-
-            <div className="coolinput mb-3">
-              <label htmlFor="message" className="text form-label">
-                Write Your Message:
-              </label>
-              <textarea
-                className="form-control"
-                name="message"
-                id="message"
-                rows="6"
-                value={message}
-                onChange={(e) => {
-                  setMessage(e.target.value);
-                }}
-                required
-                style={{ borderRadius: "10px", border: "2px solid black" }}
-              ></textarea>
-              <div className="invalid-feedback">
-                Please enter a valid message.
-              </div>
-            </div>
-
-            <button className="btn btn-dark" type="submit">
-              Send &nbsp;<i className="fa-solid fa-paper-plane"></i>
-            </button>
-          </form>
-        </div>
-      </div>
+    <div className="email">
+      <a href={'mailto:' + profile.email} className="text-link">
+        {profile.email} <LuArrowUpRight />
+      </a>
+      <button
+        className="icon-button"
+        onClick={copy}
+        aria-label="Copy email address"
+        title="Copy email address"
+      >
+        {status === 'Email copied' ? <LuCheck /> : <LuCopy />}
+      </button>
+      <span role="status">{status}</span>
     </div>
-  );
+  )
 }
 
-export default Contactme;
+function ContactForm() {
+  const [status, setStatus] = useState('idle')
+  const sending = status === 'sending'
+
+  async function submit(event) {
+    event.preventDefault()
+    if (sending) return
+    const form = event.currentTarget
+    const body = new FormData(form)
+    setStatus('sending')
+    try {
+      const response = await fetch(profile.form, {
+        method: 'POST',
+        body,
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout?.(20000),
+      })
+      if (!response.ok) throw new Error()
+      form.reset()
+      setStatus('sent')
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  return (
+    <form onSubmit={submit} action={profile.form} method="post" onInput={() => setStatus('idle')}>
+      <div className="input-group">
+        <label>
+          Name
+          <input required name="name" autoComplete="name" pattern=".*\S.*" readOnly={sending} />
+        </label>
+        <label>
+          Email
+          <input required name="email" autoComplete="email" type="email" readOnly={sending} />
+        </label>
+      </div>
+      <label>
+        Message
+        <textarea
+          required
+          name="message"
+          rows="4"
+          readOnly={sending}
+          onChange={(event) =>
+            event.target.setCustomValidity(event.target.value.trim() ? '' : 'Enter a message.')
+          }
+        />
+      </label>
+      <div className="send-row">
+        <button className="button primary" type="submit" disabled={sending}>
+          {sending ? 'Sending…' : 'Send message'} <LuSend />
+        </button>
+        <div role="status">
+          {status === 'sent' && 'Thanks! Your message was sent.'}
+          {status === 'error' && (
+            <>
+              Couldn’t send your message. Please try again or{' '}
+              <a href={'mailto:' + profile.email}>email me directly</a>.
+            </>
+          )}
+        </div>
+      </div>
+    </form>
+  )
+}
+
+export default function Contactme() {
+  return (
+    <section id="Contactme" className="section container contact" aria-label="Contact">
+      <div>
+        <Heading>Get in touch</Heading>
+        <p>
+          Have a software engineering opportunity or a project in mind? I’d love to hear from you.
+        </p>
+        <Email />
+        <SocialLinks />
+      </div>
+      <ContactForm />
+    </section>
+  )
+}

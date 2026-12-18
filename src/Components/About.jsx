@@ -1,56 +1,53 @@
-import "../stylesheets/About.css";
+import { LuArrowUpRight, LuDownload } from 'react-icons/lu'
+import { Heading } from './Shared'
+import { profile, skills } from '../Data/profile'
+import portrait from '../assets/portrait.webp'
 
-function About() {
+export default function About() {
   return (
-    <div className="about section mb-40" id="About">
-      <h1 className="font-bold text-4xl">About Me</h1>
-      <br />
-      <p className="text-md">
-        Hi, I’m Santhosh Kumar Bojanapally, and I’m currently pursuing a
-        Master’s in Computer Science at Arizona State University. I earned my
-        Bachelor’s degree in Computer Science and Engineering from the National
-        Institute of Technology Raipur. I have a strong foundation in data
-        structures and algorithms, along with hands-on experience in web
-        development, including building MERN stack projects. I recently achieved
-        the Knight rank on LeetCode (top 5% site-wide, take a look at my
-        profile:{" "}
-        <a href="https://leetcode.com/u/santhoshbojanapally/" target="_blank">
-          <img
-            style={{
-              fontSize: "20px",
-              height: "18px",
-              display: "inline-block",
-            }}
-            src="https://img.icons8.com/?size=100&id=wDGo581Ea5Nf&format=png&color=000000"
-            alt="leetcode"
-          />
-        </a>
-        ).
-        <br />
-        <br />
-        My course work at Arizona State University include : Software project
-        process quality management, knowledge representation and reasoning,
-        Information assurance and security, Data processing at scale, Mobile
-        computing, Engineering block chain applications.
-        <br />
-        <br />
-        <b>
-          I’m currently looking for SDE Internships where I can ship meaningful
-          features, learn from strong teams, and keep improving the quality and
-          scalability of what I build.
-        </b>
-      </p>
-      <button className="cursor-pointer resume">
-        <a
-          className="btn text-decoration-none text-white"
-          target="_blank"
-          href="https://drive.google.com/file/d/1AUqhi_oowEdMpniXMB89C8Wv5mnxlGed/view?usp=sharing"
-        >
-          Download Resume
-        </a>
-      </button>
-    </div>
-  );
+    <section className="section container" id="About" aria-label="About me">
+      <Heading>About me</Heading>
+      <div className="bio">
+        <div className="portrait">
+          <img fetchPriority="low" src={portrait} width="680" height="744" alt={profile.name} />
+        </div>
+        <div className="bio-content">
+          <h3>Hi, I’m {profile.name}.</h3>
+          <p>
+            I build full-stack applications with React, Node.js and MongoDB. At ASU, I’m studying
+            how to process data at scale and how to test the software that handles it.
+          </p>
+          <p id="Coding-Profiles">
+            Outside of coursework, I practice competitive programming. I’ve solved over 1,100
+            problems on LeetCode and earned the Knight badge with a peak contest rating of 1,888.
+          </p>
+          <div className="bio-links">
+            <a href={profile.leetcode} className="text-link" target="_blank" rel="noreferrer">
+              LeetCode profile <LuArrowUpRight />
+            </a>
+            <a
+              href={profile.resume}
+              className="text-link"
+              id="Resume"
+              download="Santhosh_Bojanapally_Resume.pdf"
+            >
+              Download resume <LuDownload />
+            </a>
+          </div>
+        </div>
+      </div>
+      <div className="skills" id="Skills">
+        {skills.map(([group, ...items]) => (
+          <div key={group}>
+            <h3>{group}</h3>
+            <ul className="tags">
+              {items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
 }
-
-export default About;
